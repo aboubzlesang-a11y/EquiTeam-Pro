@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EquiTeam Pro - Algorithme Équitable & Suivi de Projet</title>
+    <style>
+        :root {
+            --bg-app: #0b0f19;
+            --bg-card: #151f32;
+            --bg-input: #1e293b;
+            --border: #2d3d5a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --accent-blue: #0ea5e9;
+
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+
+            /* Couleurs d'avatars dynamiques */
+            --member-0: #f43f5e;
+            --member-1: #0ea5e9;
+            --member-2: #10b981;
+            --member-3: #eab308;
+            --member-4: #a855f7;
+            --member-5: #ec4899;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Header moderne */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+        }
+
+        .logo-area h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #818cf8, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.05em;
+        }
+
+        .logo-area p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 4px;
+        }
+
+        .project-stats-header {
+            display: flex;
+            gap: 16px;
+        }
+
+        .header-stat {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 16px;
+            text-align: center;
+        }
+
+        .header-stat .value {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+        }
+
+        .header-stat .label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Layout en 3 colonnes pour la configuration */
+        .config-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 1024px) {
+            .config-grid {
+                grid-template-columns: 1.2fr 1.5fr 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        /* Formulaires */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        input,
+        select {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 12px;
+            border-radius: 10px;
+            outline: none;
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-success {
+            background: var(--success);
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        /* Matrice des compétences */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .skill-slider-group {
+            background: rgba(30, 41, 59, 0.5);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .skill-slider-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 4px;
+        }
+
+        .skill-slider-group input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            outline: none;
+            padding: 0;
+            cursor: pointer;
+        }
+
+        .skill-slider-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            cursor: pointer;
+        }
+
+        /* Listes */
+        .scrollable-list {
+            max-height: 250px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 4px;
+        }
+
+        .item-row {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: white;
+        }
+
+        /* Dashboard d'équité */
+        .workload-dashboard {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .workload-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .workload-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+
+        .workload-bar-bg {
+            background: var(--bg-input);
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .workload-bar-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 5px;
+        }
+
+        /* Kanban */
+        .kanban-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .kanban-columns {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .kanban-columns {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .kanban-col {
+            background: rgba(21, 31, 50, 0.5);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            min-height: 450px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .kanban-col-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .col-counter {
+            background: var(--bg-input);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: var(--text-main);
+        }
+
+        /* Cartes de tâches */
+        .kanban-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .kanban-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        .kanban-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .kanban-card-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .complexity-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .comp-easy {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+        }
+
+        .comp-medium {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+        }
+
+        .comp-hard {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+        }
+
+        .kanban-card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 10px;
+        }
+
+        .assignee-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-mini {
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .btn-sos {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-sos:hover {
+            background: var(--danger);
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <div class="logo-area">
+                <h1>🤝 EquiTeam Pro</h1>
+                <p>Planification collaborative saine & répartition algorithmique intelligente.</p>
+            </div>
+            <div class="project-stats-header">
+                <div class="header-stat">
+                    <div class="value" id="global-progress">0%</div>
+                    <div class="label">Progression</div>
+                </div>
+                <div class="header-stat">
+                    <div class="value" id="coefficient-equality">100%</div>
+                    <div class="label">Index Équité</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="config-grid">
+
+            <div class="card">
+                <div class="card-title">👥 Équipe & Profils</div>
+                <form id="member-form" style="display: flex; flex-direction: column; gap: 12px;">
+                    <div class="form-group">
+                        <label for="member-name">Nom de l'étudiant</label>
+                        <input type="text" id="member-name" placeholder="Ex: Lucas" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Profil de Compétences (1 à 5)</label>
+                        <div class="skills-grid">
+                            <div class="skill-slider-group">
+                                <div class="skill-slider-header"><span>✍️ Rédaction</span><span id="val-redac">3</span>
+                                </div>
+                                <input type="range" id="skill-redac" min="1" max="5" value="3"
+                                    oninput="document.getElementById('val-redac').textContent=this.value">
+                            </div>
+                            <div class="skill-slider-group">
+                                <div class="skill-slider-header"><span>🎨 Design</span><span id="val-design">3</span>
+                                </div>
+                                <input type="range" id="skill-design" min="1" max="5" value="3"
+                                    oninput="document.getElementById('val-design').textContent=this.value">
+                            </div>
+                            <div class="skill-slider-group">
+                                <div class="skill-slider-header"><span>🔍 Recherche</span><span id="val-search">3</span>
+                                </div>
+                                <input type="range" id="skill-search" min="1" max="5" value="3"
+                                    oninput="document.getElementById('val-search').textContent=this.value">
+                            </div>
+                            <div class="skill-slider-group">
+                                <div class="skill-slider-header"><span>🗣️ Orateur</span><span id="val-oral">3</span>
+                                </div>
+                                <input type="range" id="skill-oral" min="1" max="5" value="3"
+                                    oninput="document.getElementById('val-oral').textContent=this.value">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn" type="submit">Enregistrer l'étudiant</button>
+                </form>
+
+                <div class="scrollable-list" id="members-list"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📝 Créer des Tâches</div>
+                <form id="task-form" style="display: flex; flex-direction: column; gap: 12px;">
+                    <div class="form-group">
+                        <label for="task-name">Nom de la tâche</label>
+                        <input type="text" id="task-name" placeholder="Ex: Structurer le plan d'action" required>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="form-group">
+                            <label for="task-category">Pilier Requis</label>
+                            <select id="task-category">
+                                <option value="Rédaction">✍️ Rédaction</option>
+                                <option value="Design">🎨 Design</option>
+                                <option value="Recherche">🔍 Recherche</option>
+                                <option value="Présentation">🗣️ Orateur</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="task-complexity">Complexité / Charge</label>
+                            <select id="task-complexity">
+                                <option value="easy">Faible (1 pt)</option>
+                                <option value="medium" selected>Moyenne (2 pts)</option>
+                                <option value="hard">Élevée (3 pts)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="btn" type="submit">Ajouter la tâche</button>
+                </form>
+
+                <div class="scrollable-list" id="tasks-list"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">⚖️ Index de Charge Réelle</div>
+                <div class="workload-dashboard" id="workload-dashboard-list">
+                    <p style="color: var(--text-muted); font-size: 0.9rem; text-align: center; margin-top: 20px;">
+                        Ajoutez des membres et des tâches, puis lancez la répartition pour visualiser l'index d'équité.
+                    </p>
+                </div>
+                <button class="btn btn-success" id="btn-distribute-smart" style="margin-top: auto;">
+                    ⚡ Répartir par Algorithme Équitable
+                </button>
+            </div>
+
+        </div>
+
+        <section class="kanban-section">
+            <div class="kanban-columns">
+                <div class="kanban-col">
+                    <div class="kanban-col-title">
+                        <span>📌 À FAIRE</span>
+                        <span class="col-counter" id="count-todo">0</span>
+                    </div>
+                    <div id="col-todo-tasks" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                </div>
+                <div class="kanban-col">
+                    <div class="kanban-col-title">
+                        <span>⚡ EN COURS</span>
+                        <span class="col-counter" id="count-progress">0</span>
+                    </div>
+                    <div id="col-progress-tasks" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                </div>
+                <div class="kanban-col">
+                    <div class="kanban-col-title">
+                        <span>✅ TERMINÉ</span>
+                        <span class="col-counter" id="count-done">0</span>
+                    </div>
+                    <div id="col-done-tasks" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const appState = {
+            members: [],
+            tasks: []
+        };
+
+        const colorMap = ['var(--member-0)', 'var(--member-1)', 'var(--member-2)', 'var(--member-3)', 'var(--member-4)', 'var(--member-5)'];
+
+        const memberForm = document.getElementById('member-form');
+        const taskForm = document.getElementById('task-form');
+        const membersList = document.getElementById('members-list');
+        const tasksList = document.getElementById('tasks-list');
+        const workloadDashboard = document.getElementById('workload-dashboard-list');
+        const btnDistribute = document.getElementById('btn-distribute-smart');
+
+        const colTodo = document.getElementById('col-todo-tasks');
+        const colProgress = document.getElementById('col-progress-tasks');
+        const colDone = document.getElementById('col-done-tasks');
+
+        const countTodo = document.getElementById('count-todo');
+        const countProgress = document.getElementById('count-progress');
+        const countDone = document.getElementById('count-done');
+        const globalProgressEl = document.getElementById('global-progress');
+        const equityIndexEl = document.getElementById('coefficient-equality');
+
+        memberForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('member-name').value.trim();
+            const redac = parseInt(document.getElementById('skill-redac').value);
+            const design = parseInt(document.getElementById('skill-design').value);
+            const search = parseInt(document.getElementById('skill-search').value);
+            const oral = parseInt(document.getElementById('skill-oral').value);
+
+            if (name) {
+                appState.members.push({
+                    id: 'm-' + Date.now(),
+                    name,
+                    skills: { 'Rédaction': redac, 'Design': design, 'Recherche': search, 'Présentation': oral },
+                    workload: 0,
+                    color: colorMap[appState.members.length % colorMap.length]
+                });
+                memberForm.reset();
+
+                document.getElementById('val-redac').textContent = '3';
+                document.getElementById('val-design').textContent = '3';
+                document.getElementById('val-search').textContent = '3';
+                document.getElementById('val-oral').textContent = '3';
+
+                updateMembersUI();
+                updateWorkloadDashboard();
+            }
+        });
+
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('task-name').value.trim();
+            const category = document.getElementById('task-category').value;
+            const complexity = document.getElementById('task-complexity').value;
+
+            let points = 2;
+            if (complexity === 'easy') points = 1;
+            if (complexity === 'hard') points = 3;
+
+            if (name) {
+                appState.tasks.push({
+                    id: 't-' + Date.now(),
+                    name,
+                    category,
+                    complexity,
+                    points,
+                    assigneeId: null,
+                    status: 'todo'
+                });
+                taskForm.reset();
+                updateTasksUI();
+            }
+        });
+
+        function updateMembersUI() {
+            membersList.innerHTML = '';
+            appState.members.forEach(m => {
+                const row = document.createElement('div');
+                row.className = 'item-row';
+                row.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="avatar" style="background-color: ${m.color}">${m.name[0]}</span>
+                        <span><strong>${m.name}</strong></span>
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">
+                        R:${m.skills['Rédaction']} D:${m.skills['Design']} Rec:${m.skills['Recherche']} O:${m.skills['Présentation']}
+                    </div>
+                `;
+                membersList.appendChild(row);
+            });
+        }
+
+        function updateTasksUI() {
+            tasksList.innerHTML = '';
+            appState.tasks.filter(t => !t.assigneeId).forEach(t => {
+                const row = document.createElement('div');
+                row.className = 'item-row';
+                row.innerHTML = `
+                    <span>${t.name}</span>
+                    <span class="complexity-badge comp-${t.complexity}">${t.category} (${t.points} pts)</span>
+                `;
+                tasksList.appendChild(row);
+            });
+        }
+
+        btnDistribute.addEventListener('click', () => {
+            if (appState.members.length === 0) {
+                alert("Ajoutez au moins un membre dans l'équipe.");
+                return;
+            }
+            if (appState.tasks.length === 0) {
+                alert("Ajoutez au moins une tâche.");
+                return;
+            }
+
+            appState.members.forEach(m => m.workload = 0);
+
+            const sortedTasks = [...appState.tasks].sort((a, b) => b.points - a.points);
+
+            sortedTasks.forEach(task => {
+                let bestCandidate = null;
+                let maxScore = -9999;
+
+                appState.members.forEach(member => {
+                    const skillScore = member.skills[task.category];
+                    const workloadPenalty = member.workload * 2.2;
+                    const finalScore = skillScore - workloadPenalty;
+
+                    if (finalScore > maxScore) {
+                        maxScore = finalScore;
+                        bestCandidate = member;
+                    }
+                });
+
+                if (bestCandidate) {
+                    task.assigneeId = bestCandidate.id;
+                    bestCandidate.workload += task.points;
+                }
+            });
+
+            updateWorkloadDashboard();
+            renderKanban();
+        });
+
+        function updateWorkloadDashboard() {
+            if (appState.members.length === 0) return;
+
+            workloadDashboard.innerHTML = '';
+            const maxWorkload = Math.max(...appState.members.map(m => m.workload), 1);
+
+            appState.members.forEach(m => {
+                const percentage = (m.workload / maxWorkload) * 100;
+
+                const item = document.createElement('div');
+                item.className = 'workload-item';
+                item.innerHTML = `
+                    <div class="workload-header">
+                        <span style="font-weight: 600;">${m.name}</span>
+                        <span style="font-weight: 700; color: ${m.color}">${m.workload} pts d'effort</span>
+                    </div>
+                    <div class="workload-bar-bg">
+                        <div class="workload-bar-fill" style="width: ${percentage}%; background-color: ${m.color};"></div>
+                    </div>
+                `;
+                workloadDashboard.appendChild(item);
+            });
+
+            calculateEquityIndex();
+        }
+
+        function calculateEquityIndex() {
+            if (appState.members.length <= 1) {
+                equityIndexEl.textContent = '100%';
+                return;
+            }
+            const workloads = appState.members.map(m => m.workload);
+            const average = workloads.reduce((a, b) => a + b, 0) / workloads.length;
+            if (average === 0) {
+                equityIndexEl.textContent = '100%';
+                return;
+            }
+            const variance = workloads.reduce((a, b) => a + Math.pow(b - average, 2), 0) / workloads.length;
+            const stdDev = Math.sqrt(variance);
+
+            const rawIndex = 100 - (stdDev / average * 30);
+            const cleanIndex = Math.max(0, Math.min(100, Math.round(rawIndex)));
+            equityIndexEl.textContent = `${cleanIndex}%`;
+        }
+
+        function renderKanban() {
+            colTodo.innerHTML = '';
+            colProgress.innerHTML = '';
+            colDone.innerHTML = '';
+
+            let todoCount = 0;
+            let progressCount = 0;
+            let doneCount = 0;
+
+            appState.tasks.forEach(task => {
+                if (!task.assigneeId) return;
+
+                const assignee = appState.members.find(m => m.id === task.assigneeId);
+                const card = document.createElement('div');
+                card.className = 'kanban-card';
+                card.style.borderLeft = `4px solid ${assignee ? assignee.color : 'var(--border)'}`;
+
+                card.innerHTML = `
+                    <div class="kanban-card-header">
+                        <div class="kanban-card-title">${task.name}</div>
+                        <span class="complexity-badge comp-${task.complexity}">${task.complexity}</span>
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted)">
+                        Secteur : ${task.category} (${task.points} pts d'effort)
+                    </div>
+                    <div class="kanban-card-meta">
+                        <span class="assignee-badge">
+                            <span class="avatar" style="background-color: ${assignee ? assignee.color : '#64748b'}">${assignee ? assignee.name[0] : '?'}</span>
+                            <span>${assignee ? assignee.name : 'Inconnu'}</span>
+                        </span>
+                        <div class="card-actions">
+                            ${task.status === 'todo' ? `<button class="btn btn-mini" onclick="setTaskStatus('${task.id}', 'progress')">Faire ⚡</button>` : ''}
+                            ${task.status === 'progress' ? `<button class="btn btn-mini btn-success" onclick="setTaskStatus('${task.id}', 'done')">Finir ✅</button>` : ''}
+                            ${task.status !== 'done' ? `<button class="btn btn-mini btn-sos" onclick="triggerSOS('${task.id}')">🆘 SOS</button>` : ''}
+                        </div>
+                    </div>
+                `;
+
+                if (task.status === 'todo') { colTodo.appendChild(card); todoCount++; }
+                if (task.status === 'progress') { colProgress.appendChild(card); progressCount++; }
+                if (task.status === 'done') { colDone.appendChild(card); doneCount++; }
+            });
+
+            countTodo.textContent = todoCount;
+            countProgress.textContent = progressCount;
+            countDone.textContent = doneCount;
+
+            const totalAssigned = appState.tasks.filter(t => t.assigneeId).length;
+            if (totalAssigned > 0) {
+                const progressPct = Math.round((doneCount / totalAssigned) * 100);
+                globalProgressEl.textContent = `${progressPct}%`;
+            } else {
+                globalProgressEl.textContent = '0%';
+            }
+        }
+
+        window.setTaskStatus = function (taskId, status) {
+            const task = appState.tasks.find(t => t.id === taskId);
+            if (task) {
+                task.status = status;
+                renderKanban();
+            }
+        };
+
+        window.triggerSOS = function (taskId) {
+            const task = appState.tasks.find(t => t.id === taskId);
+            const currentAssignee = appState.members.find(m => m.id === task.assigneeId);
+
+            const candidates = appState.members.filter(m => m.id !== currentAssignee.id);
+
+            if (candidates.length === 0) {
+                alert("Impossible de réattribuer, vous êtes le seul membre enregistré.");
+                return;
+            }
+
+            let bestBackup = null;
+            let maxScore = -9999;
+
+            candidates.forEach(member => {
+                const affinity = member.skills[task.category];
+                const workloadPenalty = member.workload * 2.0;
+                const score = affinity - workloadPenalty;
+
+                if (score > maxScore) {
+                    maxScore = score;
+                    bestBackup = member;
+                }
+            });
+
+            if (bestBackup) {
+                currentAssignee.workload = Math.max(0, currentAssignee.workload - task.points);
+                bestBackup.workload += task.points;
+                task.assigneeId = bestBackup.id;
+                task.status = 'todo';
+
+                alert(`🤝 Entraide activée !\nLa tâche "${task.name}" (${task.points} pts d'effort) a été transférée de ${currentAssignee.name} vers ${bestBackup.name} pour équilibrer la charge.`);
+
+                updateWorkloadDashboard();
+                renderKanban();
+            }
+        };
+    </script>
+</body>
+
+</html>
